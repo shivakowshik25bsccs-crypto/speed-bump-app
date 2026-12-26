@@ -140,7 +140,12 @@ export const AppShell: React.FC<AppShellProps> = ({ screen, onNavigate, children
           )}
 
           <div className="text-[10px] text-slate-400 px-1">
-            DB: {dbEngine === 'postgres-postgis' ? 'PostgreSQL + PostGIS' : 'SQLite local store'}
+            DB:{' '}
+            {dbEngine === 'postgres-postgis'
+              ? 'PostgreSQL + PostGIS'
+              : dbEngine === 'android-local-offline'
+                ? 'Offline device storage'
+                : 'SQLite local store'}
           </div>
         </div>
       </aside>

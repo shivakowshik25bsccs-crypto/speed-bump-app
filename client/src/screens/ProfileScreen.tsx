@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Building2,
   CheckCircle2,
   LogIn,
   LogOut,
   MapPin,
+  Server,
   ShieldCheck,
   User as UserIcon,
 } from 'lucide-react';
+import { getApiBaseUrl, setApiBaseUrl } from '../api';
 import {
   DemoBadge,
   HazardTypeChip,
@@ -29,7 +31,18 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onSelectHazard,
 }) => {
   const { user, profile, logout } = useAuth();
-  const { gpsTracking, stopGpsTracking, startGpsTracking } = useLiveSafety();
+  const { gpsTracking, stopGpsTracking, startGpsTracking, dbEngine, refreshHazards } =
+    useLiveSafety();
+  const [serverUrl, setServerUrl] = useState(() => getApiBaseUrl());
+  const [serverSaved, setServerSaved] = useState(false);
+
+  const handleSaveServerUrl = (e: React.FormEvent) => {
+    e.preventDefault();
+    setApiBaseUrl(serverUrl);
+    setServerSaved(true);
+    void refreshHazards();
+    window.setTimeout(() => setServerSaved(false), 2000);
+  };
 
   if (!user) {
     return (
@@ -150,6 +163,41 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           {gpsTracking ? 'Pause Continuous GPS' : 'Enable GPS Alerts'}
         </button>
       </div>
+
+      {/* Optional Remote Backend Sync (useful for Android APK) */}
+      <form
+        onSubmit={handleSaveServerUrl}
+        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-2.5"
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="flex items-center gap-2 font-display text-sm font-extrabold text-[#0B1F3A]">
+            <Server className="h-4 w-4 text-orange-500" />
+            Backend Server Sync URL
+          </h2>
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+            {dbEngine === 'android-local-offline' ? 'Offline Mode' : 'Connected'}
+          </span>
+        </div>
+        <p className="text-xs text-slate-500">
+          Leave blank on web. On the Android APK, enter your deployed API URL (e.g.{' '}
+          <span className="font-mono">https://api.yourdomain.com</span>) to sync live reports.
+        </p>
+        <div className="flex gap-2">
+          <input
+            type="url"
+            value={serverUrl}
+            onChange={(e) => setServerUrl(e.target.value)}
+            placeholder="https://your-server.example.com"
+            className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-mono focus:border-orange-500 focus:bg-white focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="rounded-xl bg-[#0B1F3A] px-4 py-2 text-xs font-bold text-white hover:bg-[#193A66]"
+          >
+            {serverSaved ? 'Saved!' : 'Save'}
+          </button>
+        </div>
+      </form>
 
       {/* Reporting History */}
       <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
