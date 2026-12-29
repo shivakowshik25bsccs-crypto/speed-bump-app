@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -112,3 +112,21 @@ jobs:
           name: speedbump-map-debug-apk
           path: speedbump-map-debug.apk
           retention-days: 30
+
+      - name: Publish Direct APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" speedbump-map-debug.apk --clobber
+            gh release edit "$TAG" \
+              --title "SpeedBump Map Android APK (Latest)" \
+              --notes "Direct APK download built from commit ${GITHUB_SHA::7} (Capacitor 6, offline-ready with optional backend sync URL in Profile)."
+          else
+            gh release create "$TAG" speedbump-map-debug.apk \
+              --target "$GITHUB_SHA" \
+              --latest \
+              --title "SpeedBump Map Android APK (Latest)" \
+              --notes "Direct APK download built from commit ${GITHUB_SHA::7} (Capacitor 6, offline-ready with optional backend sync URL in Profile)."
+          fi
